@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomocnik Mikołaja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#f7f3ea;
+    --surface:#ffffff;
+    --surface-alt:#eef1e6;
+    --ink:#1c2b22;
+    --ink-soft:#52604f;
+    --ink-faint:#8a9484;
+    --border:#dcd6c4;
+    --pine:#1f4d3a;
+    --pine-soft:#dce9e0;
+    --gold:#9c6b1f;
+    --gold-soft:#f3e4c3;
+    --berry:#8a2a2f;
+    --berry-soft:#f5dede;
+    --code-bg:#182b22;
+    --code-ink:#dfeee5;
+    --code-border:#2c4a3b;
+    --shadow:rgba(28,43,34,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111813;
+      --surface:#182019;
+      --surface-alt:#1d2a21;
+      --ink:#e9efe7;
+      --ink-soft:#a8b5a3;
+      --ink-faint:#71806e;
+      --border:#2b3a2f;
+      --pine:#6fc49a;
+      --pine-soft:#1e3328;
+      --gold:#e3b95c;
+      --gold-soft:#3a2f16;
+      --berry:#e68a8e;
+      --berry-soft:#3a2224;
+      --code-bg:#0e1712;
+      --code-ink:#d7e8dd;
+      --code-border:#24392e;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Source Sans 3',system-ui,sans-serif;
+    line-height:1.6;
+    font-size:16px;
+  }
+  h1,h2,h3,h4{ font-family:'Fraunces',Georgia,serif; text-wrap:balance; color:var(--ink); }
+  code,pre,.mono{ font-family:'JetBrains Mono',ui-monospace,Menlo,monospace; }
+  a{ color:var(--pine); }
+
+  .snowlayer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .snowlayer span{
+    position:absolute; top:-5%; color:var(--gold); opacity:.5;
+    font-size:14px; animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) translateX(0); }
+    100%{ transform:translateY(105vh) translateX(20px); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .snowlayer span{ animation:none; display:none; }
+  }
+
+  .wrap{ position:relative; z-index:1; max-width:880px; margin:0 auto; padding:40px 24px 90px; }
+
+  header.hero{
+    border-bottom:3px solid var(--pine);
+    padding-bottom:22px; margin-bottom:28px;
+  }
+  .eyebrow{
+    font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--gold); font-weight:600; margin-bottom:8px;
+  }
+  header.hero h1{ font-size:2.3rem; font-weight:700; margin:0 0 10px; }
+  header.hero p.lede{ color:var(--ink-soft); max-width:62ch; margin:0; font-size:1.02rem; }
+
+  nav.jump{
+    display:flex; flex-wrap:wrap; gap:8px;
+    margin:22px 0 0;
+  }
+  nav.jump a{
+    font-size:.82rem; text-decoration:none; color:var(--pine);
+    background:var(--pine-soft); padding:6px 12px; border-radius:999px;
+    border:1px solid transparent;
+  }
+  nav.jump a:hover{ border-color:var(--pine); }
+
+  section{ margin-bottom:52px; scroll-margin-top:20px; }
+  section > h2{
+    font-size:1.5rem; margin:0 0 6px;
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .sec-num{ color:var(--gold); font-weight:700; font-size:1.1rem; }
+  p.section-intro{ color:var(--ink-soft); max-width:72ch; margin:0 0 20px; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:20px 24px; box-shadow:0 1px 2px var(--shadow);
+  }
+
+  /* --- Section 1: opis --- */
+  .goal-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:16px; }
+  .goal-tile{ background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+  .goal-tile h4{ margin:0 0 6px; font-size:.95rem; color:var(--pine); }
+  .goal-tile p{ margin:0; font-size:.88rem; color:var(--ink-soft); }
+
+  /* --- Section 2: harmonogram --- */
+  .lesson{
+    border:1px solid var(--border); border-radius:12px; margin-bottom:16px;
+    background:var(--surface); overflow:hidden;
+  }
+  .lesson > summary{
+    list-style:none; cursor:pointer; padding:16px 20px;
+    display:flex; align-items:center; gap:14px; font-family:'Fraunces',serif;
+  }
+  .lesson > summary::-webkit-details-marker{ display:none; }
+  .lesson > summary::after{
+    content:"+"; margin-left:auto; font-size:1.3rem; color:var(--gold); font-family:sans-serif;
+  }
+  .lesson[open] > summary::after{ content:"–"; }
+  .lesson-num{
+    font-size:1.3rem; font-weight:700; color:var(--pine); min-width:28px;
+  }
+  .lesson-title{ font-size:1.05rem; font-weight:600; color:var(--ink); flex:1; }
+  .lesson-tag{
+    font-size:.68rem; letter-spacing:.05em; text-transform:uppercase;
+    background:var(--gold-soft); color:var(--gold); padding:3px 9px; border-radius:999px;
+    font-family:'Source Sans 3',sans-serif; font-weight:600;
+  }
+  .lesson-body{ padding:0 20px 20px; border-top:1px dashed var(--border); margin-top:2px; }
+  .lesson-body h5{ margin:16px 0 6px; font-size:.84rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
+  .lesson-body ul, .lesson-body ol{ margin:6px 0; padding-left:22px; }
+  .lesson-body li{ margin-bottom:5px; }
+  .example{
+    font-size:.86rem; color:var(--ink-soft); background:var(--surface-alt);
+    border-radius:8px; padding:8px 12px; margin:4px 0;
+  }
+  .example .mono{ color:var(--pine); }
+  .bonus{
+    margin-top:14px; background:var(--berry-soft); border:1px solid var(--berry);
+    border-radius:8px; padding:10px 14px; font-size:.88rem;
+  }
+  .bonus h5{ margin:0 0 6px; color:var(--berry); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; }
+  .milestone-line{
+    margin-top:14px; font-size:.88rem; background:var(--pine-soft); border-radius:8px;
+    padding:10px 14px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;
+  }
+  .milestone-line b{ color:var(--pine); }
+
+  /* --- Section 3: kamienie milowe table --- */
+  .tablewrap{ overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
+  table.milestones{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:640px; }
+  table.milestones th, table.milestones td{ padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.milestones thead th{ background:var(--surface-alt); font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); }
+  table.milestones tr:last-child td{ border-bottom:none; }
+  table.milestones td.commit{ font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--pine); }
+
+  /* --- Section 4: repo instructions --- */
+  ol.steps{ counter-reset:step; list-style:none; margin:0; padding:0; }
+  ol.steps > li{
+    counter-increment:step; position:relative;
+    padding-left:46px; margin-bottom:18px;
+  }
+  ol.steps > li::before{
+    content:counter(step); position:absolute; left:0; top:0;
+    background:var(--pine); color:var(--surface);
+    width:32px; height:32px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-weight:700; font-family:'Fraunces',serif;
+  }
+  ol.steps > li h4{ margin:0 0 4px; font-size:1rem; }
+  ol.steps > li p{ margin:0 0 8px; color:var(--ink-soft); font-size:.92rem; }
+
+  .code-panel{
+    background:var(--code-bg); color:var(--code-ink); border:1px solid var(--code-border);
+    border-radius:8px; padding:12px 16px; margin-top:6px;
+  }
+  .code-panel pre{ margin:0; font-size:.85rem; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+
+  /* --- Section 5: kryteria --- */
+  table.grading{ width:100%; border-collapse:collapse; font-size:.9rem; }
+  table.grading th, table.grading td{ padding:9px 14px; border-bottom:1px solid var(--border); text-align:left; }
+  table.grading td.num, table.grading th.num{ text-align:right; font-family:'JetBrains Mono',monospace; }
+  table.grading thead th{ background:var(--surface-alt); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); }
+  table.grading tfoot td{ font-weight:700; border-top:2px solid var(--pine); border-bottom:none; }
+
+  .scale{ display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-top:18px; }
+  .scale div{ background:var(--surface); padding:10px 6px; text-align:center; }
+  .scale .pct{ font-size:.7rem; color:var(--ink-faint); }
+  .scale .grade{ font-family:'Fraunces',serif; font-weight:700; font-size:1.3rem; color:var(--pine); }
+
+  /* --- Section 6: wymagania techniczne --- */
+  .topic-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px; }
+  .topic-card{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+  .topic-card h4{ margin:0 0 8px; font-size:.98rem; color:var(--pine); display:flex; align-items:center; gap:8px; }
+  .topic-card .src{ font-size:.72rem; color:var(--ink-faint); font-weight:400; margin-left:auto; }
+  .topic-card ul{ margin:0; padding-left:20px; font-size:.86rem; color:var(--ink-soft); }
+  .topic-card li{ margin-bottom:4px; }
+  .topic-card code{ background:var(--surface-alt); padding:1px 5px; border-radius:4px; font-size:.82em; }
+
+  .not-used{
+    margin-top:18px; background:var(--gold-soft); border:1px solid var(--gold);
+    border-radius:10px; padding:14px 18px; font-size:.88rem;
+  }
+  .not-used h4{ margin:0 0 8px; color:var(--gold); font-size:.8rem; letter-spacing:.05em; text-transform:uppercase; }
+  .not-used ul{ margin:0; padding-left:20px; }
+
+  footer.foot{
+    text-align:center; color:var(--ink-faint); font-size:.82rem;
+    padding-top:20px; margin-top:40px; border-top:1px solid var(--border);
+  }
+
+  @media (max-width:560px){
+    .lesson > summary{ flex-wrap:wrap; }
+    .lesson-tag{ order:3; }
+  }
+  .tip{
+    font-size:.86rem; background:var(--gold-soft); border-left:3px solid var(--gold);
+    border-radius:6px; padding:8px 12px; margin:8px 0;
+  }
+  .tip b{ color:var(--gold); }
+  .tip code{ background:transparent; }
+  dl.glossary{ display:grid; grid-template-columns:max-content 1fr; gap:8px 16px; margin:0; font-size:.92rem; }
+  dl.glossary dt{ font-weight:700; color:var(--pine); }
+  dl.glossary dd{ margin:0; color:var(--ink-soft); }
+  @media (max-width:560px){ dl.glossary{ grid-template-columns:1fr; } dl.glossary dd{ margin-bottom:8px; } }
+</style>
+</head>
+<body>
+
+<div class="snowlayer" aria-hidden="true">
+  <span style="left:4%;  animation-duration:11s; animation-delay:0s;">❅</span>
+  <span style="left:14%; animation-duration:14s; animation-delay:2s;">❆</span>
+  <span style="left:26%; animation-duration:9s;  animation-delay:1s;">❄</span>
+  <span style="left:38%; animation-duration:13s; animation-delay:4s;">❅</span>
+  <span style="left:52%; animation-duration:10s; animation-delay:0.5s;">❆</span>
+  <span style="left:64%; animation-duration:15s; animation-delay:3s;">❄</span>
+  <span style="left:76%; animation-duration:12s; animation-delay:1.5s;">❅</span>
+  <span style="left:88%; animation-duration:9.5s; animation-delay:2.5s;">❆</span>
+  <span style="left:95%; animation-duration:13.5s; animation-delay:0.8s;">❄</span>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Podstawy programowania · klasa 1aT · projekt indywidualny</div>
+    <h1>Pomocnik Mikołaja</h1>
+    <p class="lede">Przez 6 lekcji piszesz jeden program w Pythonie, który z każdą lekcją potrafi więcej. Swój kod zapisujesz na GitHubie. Używasz tylko tego, co już znasz z lekcji — nic nowego nie musisz się uczyć.</p>
+    <nav class="jump">
+      <a href="#opis">1. O co chodzi</a>
+      <a href="#harmonogram">2. Lekcje i zadania</a>
+      <a href="#kamienie">3. Co oddajesz</a>
+      <a href="#repo">4. GitHub krok po kroku</a>
+      <a href="#ocena">5. Ocena</a>
+      <a href="#wymagania">6. Czego używasz</a>
+      <a href="#slowniczek">7. Słowniczek</a>
+    </nav>
+  </header>
+
+  <section id="opis">
+    <h2><span class="sec-num">1.</span> O co chodzi w projekcie</h2>
+    <p class="section-intro">
+      W tym roku do Mikołaja przyszło tyle listów, że elfy nie nadążają liczyć na kartce. Napiszesz dla nich program <strong>Pomocnik Mikołaja</strong>. Na każdej lekcji dodajesz do niego jedną część: zapisywanie dzieci, listę prezentów, ważenie sań, magazyn i sprawdzanie jakości. Na koniec łączysz wszystko w jeden program z menu.
+    </p>
+    <div class="goal-grid">
+      <div class="goal-tile">
+        <h4>Historia</h4>
+        <p>Pracujesz w Centrum Dowodzenia Mikołaja. Twój program pomaga elfom ogarnąć dzieci, prezenty, sanie i magazyn.</p>
+      </div>
+      <div class="goal-tile">
+        <h4>Po co to robisz</h4>
+        <p>Żeby poćwiczyć to, co już umiesz: zmienne, <code>if</code>, listy, pętlę <code>for</code> i pętlę <code>while</code>. Tym razem wszystko w jednym większym programie.</p>
+      </div>
+      <div class="goal-tile">
+        <h4>Co będzie na końcu</h4>
+        <p>Plik <code>centrum_dowodzenia.py</code> z menu. Wybierasz numer (1–6) i program robi to, co napisałeś na wcześniejszych lekcjach.</p>
+      </div>
+      <div class="goal-tile">
+        <h4>Pracujesz sam</h4>
+        <p>Każdy ma swoje repozytorium (folder z kodem) na GitHubie. Na każdej lekcji zapisujesz tam swoją pracę — co najmniej raz.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="harmonogram">
+    <h2><span class="sec-num">2.</span> Lekcje i zadania</h2>
+    <p class="section-intro">Jedna lekcja = 45 minut = jeden plik <code>.py</code>. Kliknij lekcję, żeby zobaczyć zadania. Zadania <b>„dla chętnych”</b> nie są obowiązkowe, ale dają dodatkowe punkty.</p>
+
+    <details class="lesson" open>
+      <summary>
+        <span class="lesson-num">1</span>
+        <span class="lesson-title">Zapisywanie dziecka</span>
+        <span class="lesson-tag">if / elif / else</span>
+      </summary>
+      <div class="lesson-body">
+        <h5>Zadanie 1.1 — Formularz</h5>
+        <p>Zapytaj użytkownika o 4 rzeczy:</p>
+        <ol>
+          <li>imię dziecka,</li>
+          <li>wiek,</li>
+          <li>punkty grzeczności (od 0 do 100),</li>
+          <li>czy dziecko było w zeszłym roku na liście niegrzecznych (<code>tak</code> / <code>nie</code>).</li>
+        </ol>
+        <p>Potem program sprawdza po kolei:</p>
+        <ul>
+          <li><strong>Krok 1.</strong> Wiek powyżej 12? → wypisz „Zgłoszenie odrzucone — przekroczony limit wieku.” i nic więcej nie sprawdzaj.</li>
+          <li><strong>Krok 2.</strong> Dziecko dostaje prezent, jeśli:
+            <ul>
+              <li>ma co najmniej 50 punktów <strong>i</strong> nie było na liście niegrzecznych,</li>
+              <li><strong>albo</strong> ma co najmniej 85 punktów (wtedy lista niegrzecznych się nie liczy).</li>
+            </ul>
+          </li>
+          <li><strong>Krok 3.</strong> Jeśli dostaje prezent, wybierz jego wielkość:
+            85 pkt i więcej → „DUŻA niespodzianka”, 70–84 → „ŚREDNIA niespodzianka”, 50–69 → „MAŁA niespodzianka”.</li>
+          <li><strong>Krok 4.</strong> Wypisz wynik za pomocą f-stringa (imię, wiek i decyzja).</li>
+        </ul>
+        <div class="tip"><b>Podpowiedź:</b> warunek z kroku 2 możesz zapisać w jednym <code>if</code>, używając <code>and</code> i <code>or</code>. Pamiętaj o nawiasach!</div>
+        <div class="example">Zuzia, 8, 90, tak → <span class="mono">Zgłoszenie przyjęte: DUŻA niespodzianka (wyjątek za wysoki wynik)</span></div>
+        <div class="example">Kuba, 10, 60, nie → <span class="mono">Zgłoszenie przyjęte: MAŁA niespodzianka</span></div>
+        <div class="example">Ola, 9, 40, nie → <span class="mono">Zgłoszenie odrzucone — za mało punktów grzeczności</span></div>
+        <div class="example">Bartek, 7, 75, tak → <span class="mono">Zgłoszenie odrzucone — dziecko było na liście niegrzecznych</span></div>
+        <div class="example">Antek, 13, 95, nie → <span class="mono">Zgłoszenie odrzucone — przekroczony limit wieku</span></div>
+
+        <div class="bonus">
+          <h5>Dla chętnych — Tajny kod elfów</h5>
+          <p>Elfy szyfrują pierwszą literę imienia: przesuwają ją o 3 litery dalej w alfabecie (a → d, b → e, k → n). To tzw. szyfr Cezara. Użyj <code>ord()</code> i <code>chr()</code>. Przyjmij, że litera jest mała (a–z). Wypisz zaszyfrowaną literę.</p>
+          <p style="margin:6px 0 0;"><b>Trudniejsza wersja:</b> niech x → a, y → b, z → c (po „z” wracamy na początek alfabetu). Przyda się <code>% 26</code>.</p>
+        </div>
+
+        <div class="milestone-line"><b>Na koniec lekcji:</b> plik <code>lekcja1_rejestracja.py</code> działa i jest na GitHubie. Opis zapisu (commita): <code class="mono">Dodaj formularz rejestracji dziecka z oceną grzeczności</code></div>
+      </div>
+    </details>
+
+    <details class="lesson">
+      <summary>
+        <span class="lesson-num">2</span>
+        <span class="lesson-title">Lista życzeń</span>
+        <span class="lesson-tag">listy, indeksy</span>
+      </summary>
+      <div class="lesson-body">
+        <h5>Zadanie 2.1 — Robimy listę</h5>
+        <ul>
+          <li>Wczytaj 4 prezenty (każdy w osobnej linijce) i dodaj je do listy.</li>
+          <li>Z każdego prezentu usuń zbędne spacje na początku i końcu (<code>strip()</code>).</li>
+          <li>Popraw wielkość liter: pierwsza litera wielka, reszta małe („lALKA” → „Lalka”).</li>
+          <li>Wypisz: pierwszy prezent, ostatni prezent (indeks <code>-1</code>) i ile jest prezentów (<code>len()</code>).</li>
+        </ul>
+        <div class="tip"><b>Podpowiedź:</b> <code>slowo[0].upper() + slowo[1:].lower()</code></div>
+
+        <h5>Zadanie 2.2 — Zmieniamy listę</h5>
+        <ol>
+          <li>Dodaj jeszcze jeden prezent na koniec (<code>append()</code>).</li>
+          <li>Zapytaj o prezent i sprawdź, czy jest na liście (<code>in</code>). Jeśli jest — wypisz, na którym jest miejscu (<code>index()</code>). Jeśli nie ma — wypisz komunikat.</li>
+          <li>Zapytaj o „zepsuty” prezent i usuń go z listy (<code>remove()</code>).</li>
+          <li>Zamień miejscami pierwszy i ostatni prezent w jednej linijce:<br><code>lista[0], lista[-1] = lista[-1], lista[0]</code></li>
+          <li>Wypisz listę po wszystkich zmianach.</li>
+        </ol>
+
+        <div class="bonus">
+          <h5>Dla chętnych — Dwa worki</h5>
+          <p>Zrób dwie listy: <code>worek_czerwony</code> i <code>worek_zielony</code>, po 3 prezenty w każdej. Połącz je znakiem <code>+</code>, a potem wypisz połączoną listę powtórzoną 2 razy (<code>* 2</code>).</p>
+        </div>
+
+        <div class="milestone-line"><b>Na koniec lekcji:</b> plik <code>lekcja2_lista_zyczen.py</code>. Commit: <code class="mono">Dodaj zarządzanie listą życzeń (dodawanie, usuwanie, wyszukiwanie)</code></div>
+      </div>
+    </details>
+
+    <details class="lesson">
+      <summary>
+        <span class="lesson-num">3</span>
+        <span class="lesson-title">Sanie i elfy</span>
+        <span class="lesson-tag">pętla for</span>
+      </summary>
+      <div class="lesson-body">
+        <h5>Zadanie 3.1 — Ile ważą sanie?</h5>
+        <ol>
+          <li>Zapytaj, ile jest prezentów (N).</li>
+          <li>Pętlą <code>for</code> wczytaj N wag i dodaj je do listy. Wagi mogą mieć przecinek, np. 2.5 — użyj <code>float()</code>.</li>
+          <li>Policz pętlą, ile ważą wszystkie prezenty razem.</li>
+          <li>Policz, ile prezentów waży więcej niż 5 kg.</li>
+          <li>Sanie uniosą najwyżej 100 kg. Wypisz, czy sanie są gotowe (i ile kg zostało wolnego miejsca), czy przeciążone (i o ile kg za dużo).</li>
+        </ol>
+        <div class="tip"><b>Podpowiedź:</b> przed pętlą ustaw <code>suma = 0</code> i <code>ile_ciezkich = 0</code>, a w pętli je zwiększaj.</div>
+
+        <h5>Zadanie 3.2 — Pierwsza bardzo ciężka paczka</h5>
+        <p>Znajdź <strong>pierwszy</strong> prezent, który waży więcej niż 20 kg. Wypisz, który to był prezent z kolei i ile waży. Jeśli takiego nie ma, wypisz „Brak nadgabarytów w tej turze.”</p>
+        <div class="tip"><b>Ważne:</b> nie używaj <code>break</code> (to dopiero lekcja 5). Użyj flagi, np. <code>znaleziono = False</code>. Gdy znajdziesz paczkę, zmień ją na <code>True</code> — wtedy kolejne ciężkie paczki już pomijasz.</div>
+
+        <h5>Zadanie 3.3 — Grafik elfów (pętla w pętli)</h5>
+        <p>Zapytaj, ile jest elfów (E) i ile stanowisk pracy (S). Użyj dwóch pętli — jednej w drugiej — i wypisz linijkę dla każdego elfa na każdym stanowisku. Liczba zabawek = numer elfa × numer stanowiska.</p>
+        <div class="example">Przykład linijki: <span class="mono">Elf 2 na stanowisku 3: 6 zabawek</span></div>
+
+        <div class="bonus">
+          <h5>Dla chętnych — druga najcięższa paczka</h5>
+          <p>Znajdź drugą największą wagę z listy z zadania 3.1. Nie używaj <code>max()</code> ani sortowania — tylko pętla i dwie zmienne (np. <code>najciezsza</code> i <code>druga</code>).</p>
+        </div>
+
+        <div class="milestone-line"><b>Na koniec lekcji:</b> plik <code>lekcja3_sanie.py</code>. Commit: <code class="mono">Dodaj obliczenia wagi sań i harmonogram elfów pętlą for</code></div>
+      </div>
+    </details>
+
+    <details class="lesson">
+      <summary>
+        <span class="lesson-num">4</span>
+        <span class="lesson-title">Magazyn zamówień</span>
+        <span class="lesson-tag">for + if + listy + napisy</span>
+      </summary>
+      <div class="lesson-body">
+        <p class="tip" style="margin-top:12px;"><b>Uwaga:</b> trzymamy dane w <strong>dwóch listach obok siebie</strong>. Prezent z miejsca 0 w pierwszej liście należy do dziecka z miejsca 0 w drugiej liście, i tak dalej.</p>
+        <h5>Zadanie 4.1 — Zamówienia</h5>
+        <p>Wczytaj N zamówień. Każde wpisujesz tak: <span class="mono">rower,Kasia</span> (prezent, przecinek, imię). Rozdziel je metodą <code>split(",")</code>. Prezent dodaj do listy <code>nazwy_prezentow</code>, a imię do listy <code>imiona_dzieci</code>.</p>
+
+        <h5>Zadanie 4.2 — Najdłuższa nazwa</h5>
+        <p>Pętlą <code>for</code> znajdź prezent o najdłuższej nazwie. Nie używaj <code>max()</code>.</p>
+
+        <h5>Zadanie 4.3 — Ile nazw ma literę „a”?</h5>
+        <p>Policz, w ilu nazwach prezentów jest litera „a”. Duże „A” też się liczy.</p>
+        <div class="tip"><b>Podpowiedź:</b> zamień nazwę na małe litery (<code>lower()</code>) i sprawdź <code>"a" in nazwa</code>.</div>
+
+        <h5>Zadanie 4.4 — Dzieci na jedną literę</h5>
+        <p>Zapytaj o literę. Zrób <strong>nową</strong> listę i dodaj do niej (<code>append()</code>) imiona dzieci, które zaczynają się na tę literę. Wypisz ją.</p>
+
+        <div class="bonus">
+          <h5>Dla chętnych — choinka z gwiazdek</h5>
+          <p>Zapytaj o wysokość H i narysuj choinkę z gwiazdek <code>*</code> o H rzędach. Użyj pętli w pętli — tak jak w zadaniu „Trójkąt z gwiazdek”.</p>
+        </div>
+
+        <div class="milestone-line"><b>Na koniec lekcji:</b> plik <code>lekcja4_magazyn.py</code>. Commit: <code class="mono">Dodaj wyszukiwanie i filtrowanie zamówień w magazynie</code></div>
+      </div>
+    </details>
+
+    <details class="lesson">
+      <summary>
+        <span class="lesson-num">5</span>
+        <span class="lesson-title">Kontrola jakości</span>
+        <span class="lesson-tag">pętla while, break, continue</span>
+      </summary>
+      <div class="lesson-body">
+        <h5>Zadanie 5.1 i 5.2 — Oceniamy prezenty</h5>
+        <p>W pętli <code>while True</code> pytaj o ocenę prezentu. Zależnie od tego, co wpisze użytkownik:</p>
+        <ul>
+          <li><span class="mono">STOP</span> → wypisz „Kontrola przerwana!” i zakończ pętlę (<code>break</code>);</li>
+          <li><span class="mono">-1</span> → koniec kontroli, zakończ pętlę (<code>break</code>);</li>
+          <li><span class="mono">0</span> → prezent jest zepsuty: nie licz go i pytaj dalej (<code>continue</code>);</li>
+          <li>liczba mniejsza od 1 albo większa od 10 → wypisz błąd i zapytaj jeszcze raz;</li>
+          <li>liczba od 1 do 10 → dodaj ją do listy ocen.</li>
+        </ul>
+        <p>Po pętli wypisz średnią ocenę. Jeśli lista jest pusta, nie dziel — wypisz „Brak ocen”.</p>
+        <div class="tip"><b>Ważne:</b> najpierw sprawdź, czy wpisano <code>STOP</code>, a dopiero potem zamieniaj tekst na liczbę <code>int()</code>. Inaczej program wyrzuci błąd.</div>
+
+        <h5>Zadanie 5.3 — Suma cyfr numeru sań</h5>
+        <p>Wczytaj numer sań (liczba całkowita większa od 0). Pętlą <code>while</code> policz sumę jego cyfr.</p>
+        <div class="tip"><b>Podpowiedź:</b> <code>liczba % 10</code> daje ostatnią cyfrę, a <code>liczba // 10</code> ją „odcina”. Przykład: 472 → 4 + 7 + 2 = 13.</div>
+
+        <div class="bonus">
+          <h5>Dla chętnych — NWD worków</h5>
+          <p>Policz NWD (największy wspólny dzielnik) dwóch liczb a i b algorytmem Euklidesa: dopóki b nie jest zerem, zamieniaj (a, b) na (b, a % b). Na końcu wynik to a. Mówi on, do ilu najwięcej worków da się równo podzielić prezenty.</p>
+          <p style="margin:6px 0 0;">Przykład: a = 12, b = 18 → NWD = 6.</p>
+        </div>
+
+        <div class="milestone-line"><b>Na koniec lekcji:</b> plik <code>lekcja5_kontrola_jakosci.py</code>. Commit: <code class="mono">Dodaj pętlę while z walidacją, break i continue do kontroli jakości</code></div>
+      </div>
+    </details>
+
+    <details class="lesson">
+      <summary>
+        <span class="lesson-num">6</span>
+        <span class="lesson-title">Centrum Dowodzenia — finał</span>
+        <span class="lesson-tag">menu, while True</span>
+      </summary>
+      <div class="lesson-body">
+        <h5>Zadanie 6.1 — Wszystko w jednym menu</h5>
+        <p>Zrób plik <code>centrum_dowodzenia.py</code>. Program ma działać jak „Bankomat” z lekcji o pętli while:</p>
+        <ol>
+          <li>W pętli <code>while True</code> wyświetl menu z opcjami 1–6.</li>
+          <li>Zapytaj, którą opcję wybiera użytkownik.</li>
+          <li>Dla każdej opcji zrób osobny <code>if</code> / <code>elif</code> i wklej tam kod z odpowiedniej lekcji (popraw go, żeby pasował).</li>
+          <li>Gdy ktoś wpisze zły numer → wypisz komunikat o błędzie.</li>
+          <li>Opcja 6 → wypisz świąteczne pożegnanie i zakończ program (<code>break</code>).</li>
+        </ol>
+        <div class="example">
+          1 - Zarejestruj dziecko<br>
+          2 - Zarządzaj listą życzeń<br>
+          3 - Oblicz wagę sań<br>
+          4 - Przeszukaj magazyn zamówień<br>
+          5 - Kontrola jakości<br>
+          6 - Zakończ pracę Centrum Dowodzenia
+        </div>
+        <div class="tip"><b>Uwaga na wcięcia:</b> kod wklejony do <code>elif</code> musi być przesunięty w prawo. W edytorze zaznacz go i naciśnij <kbd>Tab</kbd>.</div>
+
+        <div class="bonus">
+          <h5>Dla chętnych — schemat blokowy</h5>
+          <p>Narysuj w draw.io schemat, jak działa Twoje menu (pętla i wybór opcji). Zapisz go jako obrazek PNG i dodaj do repozytorium.</p>
+        </div>
+
+        <div class="milestone-line"><b>Na koniec projektu:</b> plik <code>centrum_dowodzenia.py</code> + uzupełniony <code>README.md</code>. Commit: <code class="mono">Scal wszystkie moduły w menu Centrum Dowodzenia Mikołaja</code> — i ostatni <code>push</code>.</div>
+      </div>
+    </details>
+  </section>
+
+  <section id="kamienie">
+    <h2><span class="sec-num">3.</span> Co musi być na GitHubie po każdej lekcji</h2>
+    <p class="section-intro">Po każdej lekcji w Twoim repozytorium musi być plik z działającym kodem. Pamiętaj: zrób commit i wyślij go na GitHuba (<code>push</code>).</p>
+    <div class="tablewrap">
+      <table class="milestones">
+        <thead>
+          <tr><th>Lekcja</th><th>Plik</th><th>Co ma działać</th><th>Przykładowy opis commita</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>lekcja1_rejestracja.py</code></td><td>Formularz dziecka z decyzją o prezencie</td><td class="commit">Dodaj formularz rejestracji dziecka z oceną grzeczności</td></tr>
+          <tr><td>2</td><td><code>lekcja2_lista_zyczen.py</code></td><td>Lista prezentów: dodawanie, usuwanie, szukanie, zamiana miejscami</td><td class="commit">Dodaj zarządzanie listą życzeń (dodawanie, usuwanie, wyszukiwanie)</td></tr>
+          <tr><td>3</td><td><code>lekcja3_sanie.py</code></td><td>Waga sań + grafik elfów (pętla w pętli)</td><td class="commit">Dodaj obliczenia wagi sań i harmonogram elfów pętlą for</td></tr>
+          <tr><td>4</td><td><code>lekcja4_magazyn.py</code></td><td>Dwie listy zamówień, szukanie i wybieranie</td><td class="commit">Dodaj wyszukiwanie i filtrowanie zamówień w magazynie</td></tr>
+          <tr><td>5</td><td><code>lekcja5_kontrola_jakosci.py</code></td><td>Pętla while ze sprawdzaniem danych, break i continue</td><td class="commit">Dodaj pętlę while z walidacją, break i continue do kontroli jakości</td></tr>
+          <tr><td>6 (finał)</td><td><code>centrum_dowodzenia.py</code> + <code>README.md</code></td><td>Menu, które łączy wszystkie lekcje</td><td class="commit">Scal wszystkie moduły w menu Centrum Dowodzenia Mikołaja</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="repo">
+    <h2><span class="sec-num">4.</span> GitHub krok po kroku (Classroom 50)</h2>
+    <p class="section-intro">Nauczyciel zakłada Ci repozytorium przez Classroom 50. Zrób po kolei to, co poniżej.</p>
+    <ol class="steps">
+      <li>
+        <h4>Przyjmij zadanie</h4>
+        <p>Kliknij link od nauczyciela (classroom50.org) i zaloguj się na GitHuba. Twoje repozytorium utworzy się samo. W środku jest 6 plików startowych i plik README.</p>
+      </li>
+      <li>
+        <h4>Pobierz repozytorium na komputer</h4>
+        <p>Na stronie repozytorium kliknij zielony przycisk <strong>Code</strong> i skopiuj adres. W terminalu wpisz:</p>
+        <div class="code-panel"><pre>git clone &lt;adres-twojego-repozytorium&gt;</pre></div>
+      </li>
+      <li>
+        <h4>Pisz kod</h4>
+        <p>Otwórz pobrany folder w PyCharm lub VS Code. Na każdej lekcji uzupełniasz jeden plik <code>lekcjaN_*.py</code>. Miejsca do uzupełnienia mają komentarz <code># TODO:</code>. Zanim zapiszesz pracę, uruchom program i sprawdź go na kilku różnych danych.</p>
+      </li>
+      <li>
+        <h4>Zapisz i wyślij — commit i push</h4>
+        <p>Rób to <strong>co najmniej raz na lekcję</strong>:</p>
+        <div class="code-panel"><pre>git add .
+git commit -m "Dodaj formularz rejestracji dziecka z oceną grzeczności"
+git push</pre></div>
+        <p style="margin-top:6px;"><code>add</code> — wybierasz pliki, <code>commit</code> — robisz zapis z opisem, <code>push</code> — wysyłasz na GitHuba.</p>
+      </li>
+      <li>
+        <h4>Siadasz do innego komputera?</h4>
+        <p>Najpierw pobierz najnowszą wersję swojego kodu:</p>
+        <div class="code-panel"><pre>git pull</pre></div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="ocena">
+    <h2><span class="sec-num">5.</span> Jak będzie oceniany projekt</h2>
+    <p class="section-intro">Za cały projekt możesz dostać 100 punktów. Za zadania dla chętnych dostajesz dodatkowe punkty ponad te 100.</p>
+    <div class="tablewrap">
+      <table class="grading">
+        <thead><tr><th>Za co</th><th class="num">Punkty</th></tr></thead>
+        <tbody>
+          <tr><td>Lekcja 1 — zapisywanie dziecka</td><td class="num">10</td></tr>
+          <tr><td>Lekcja 2 — lista życzeń</td><td class="num">10</td></tr>
+          <tr><td>Lekcja 3 — sanie i elfy</td><td class="num">15</td></tr>
+          <tr><td>Lekcja 4 — magazyn zamówień</td><td class="num">15</td></tr>
+          <tr><td>Lekcja 5 — kontrola jakości</td><td class="num">15</td></tr>
+          <tr><td>Lekcja 6 — menu Centrum Dowodzenia</td><td class="num">20</td></tr>
+          <tr><td>Regularna praca na GitHubie (commit i push na każdej lekcji, opisy, które mówią, co zrobiłeś)</td><td class="num">15</td></tr>
+        </tbody>
+        <tfoot><tr><td>Razem</td><td class="num">100</td></tr></tfoot>
+      </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--ink-soft);margin-top:14px;">Każde zadanie dla chętnych zrobione w całości = <strong>+5 pkt</strong>. Jest ich 6, więc możesz zdobyć nawet <strong>+30 pkt</strong> ekstra.</p>
+    <div class="scale">
+      <div><div class="pct">0–39%</div><div class="grade">1</div></div>
+      <div><div class="pct">40–49%</div><div class="grade">2</div></div>
+      <div><div class="pct">50–69%</div><div class="grade">3</div></div>
+      <div><div class="pct">70–84%</div><div class="grade">4</div></div>
+      <div><div class="pct">85–94%</div><div class="grade">5</div></div>
+      <div><div class="pct">95%+</div><div class="grade">6</div></div>
+    </div>
+  </section>
+
+  <section id="wymagania">
+    <h2><span class="sec-num">6.</span> Czego używasz w projekcie</h2>
+    <p class="section-intro">Wszystko poniżej było już na lekcjach „Podstawy programowania” (materiały w Google Classroom). Przy każdej grupie jest nazwa działu, w którym to znajdziesz.</p>
+
+    <div class="topic-grid">
+      <div class="topic-card">
+        <h4>Podstawy <span class="src">dział: Podstawy programowania</span></h4>
+        <ul>
+          <li><code>print()</code>, <code>input()</code>, komentarze <code>#</code></li>
+          <li>zmienne i typy: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code></li>
+          <li>zamiana typów: <code>int()</code>, <code>float()</code>, <code>str()</code></li>
+          <li>działania: <code>+ - * / // % **</code></li>
+          <li>porównania: <code>== != &lt; &gt; &lt;= &gt;=</code></li>
+          <li>f-stringi, np. <code>f"{x:.2f}"</code> (2 miejsca po przecinku)</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <h4>Warunki <span class="src">dział: Instrukcje warunkowe</span></h4>
+        <ul>
+          <li><code>if / elif / else</code> i wcięcia</li>
+          <li><code>and</code>, <code>or</code>, <code>not</code></li>
+          <li>podwójne porównanie: <code>1 &lt;= x &lt;= 10</code></li>
+          <li><code>in</code>, warunek w warunku</li>
+          <li><code>ord()</code> / <code>chr()</code></li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <h4>Listy i napisy <span class="src">dział: Listy</span></h4>
+        <ul>
+          <li>tworzenie list, indeksy (też ujemne), wycinanie <code>[a:b]</code></li>
+          <li><code>len()</code>, <code>append()</code>, <code>insert()</code>, <code>remove()</code>, <code>pop()</code></li>
+          <li><code>in</code>, <code>index()</code>, <code>count()</code></li>
+          <li>łączenie <code>+</code> i powtarzanie <code>*</code> list</li>
+          <li>zamiana dwóch elementów miejscami w jednej linijce</li>
+          <li>napisy: <code>strip()</code>, <code>upper()</code>, <code>lower()</code>, <code>split()</code></li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <h4>Pętla for <span class="src">dział: Pętle</span></h4>
+        <ul>
+          <li><code>range(n)</code>, <code>range(a, b)</code>, <code>range(a, b, krok)</code> — też z krokiem ujemnym</li>
+          <li>przechodzenie po liście i po napisie</li>
+          <li>suma w pętli, liczenie w pętli, flaga (bez <code>break</code>)</li>
+          <li>pętla w pętli</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <h4>Pętla while <span class="src">dział: Pętle</span></h4>
+        <ul>
+          <li><code>while</code> z licznikiem i <code>while</code> działający do wpisania „wartości stop”</li>
+          <li>sprawdzanie, czy użytkownik wpisał poprawne dane</li>
+          <li><code>break</code>, <code>continue</code>, <code>while True</code></li>
+          <li>cyfry liczby: <code>% 10</code>, <code>// 10</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="not-used">
+      <h4>Tego nie używamy</h4>
+      <ul>
+        <li><strong>Własnych funkcji (<code>def</code>)</strong> — jeszcze ich nie było. Dlatego w lekcji 6 wklejasz kod bezpośrednio do <code>elif</code>.</li>
+        <li><strong>Słowników</strong> — też jeszcze ich nie było. Dlatego w lekcji 4 są dwie listy obok siebie.</li>
+        <li><strong>Biblioteki <code>random</code></strong> — widziałeś ją raz w grze „Zgadnij liczbę”, ale tu nie jest potrzebna.</li>
+        <li><strong><code>else</code> po pętli</strong> (<code>for...else</code>, <code>while...else</code>) — to ciekawostka, nie musisz jej znać.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="slowniczek">
+    <h2><span class="sec-num">7.</span> Słowniczek</h2>
+    <p class="section-intro">Trudne słowa, które pojawiają się na tej stronie.</p>
+    <div class="card">
+      <dl class="glossary">
+        <dt>Repozytorium (repo)</dt><dd>Folder z Twoim kodem na GitHubie. GitHub pamięta każdą jego wersję.</dd>
+        <dt>Commit</dt><dd>Zapis Twojej pracy z krótkim opisem, co zmieniłeś. Jak „zapisz grę”.</dd>
+        <dt>Push</dt><dd>Wysłanie commitów z komputera na GitHuba.</dd>
+        <dt>Pull</dt><dd>Pobranie najnowszej wersji kodu z GitHuba na komputer.</dd>
+        <dt>Clone</dt><dd>Pierwsze pobranie całego repozytorium na komputer.</dd>
+        <dt>Licznik</dt><dd>Zmienna, która na początku ma 0 i rośnie o 1, gdy coś znajdziesz (np. ciężką paczkę).</dd>
+        <dt>Suma w pętli (akumulator)</dt><dd>Zmienna, do której w pętli dodajesz kolejne liczby, np. wagi.</dd>
+        <dt>Flaga</dt><dd>Zmienna <code>True</code>/<code>False</code>, która zapamiętuje, czy coś już się stało.</dd>
+        <dt>Wartość stop</dt><dd>Specjalna wartość (np. <code>-1</code>), po której wpisaniu pętla się kończy.</dd>
+        <dt>Walidacja</dt><dd>Sprawdzenie, czy użytkownik wpisał poprawne dane (np. liczbę od 1 do 10).</dd>
+      </dl>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Projekt na podstawie materiałów z Google Classroom — Podstawy programowania, klasa 1aT.<br>
+    Wesołych Świąt i udanego programowania! 🎄
+  </footer>
+
+</div>
+</body>
+</html>
